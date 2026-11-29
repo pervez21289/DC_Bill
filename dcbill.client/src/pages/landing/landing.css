@@ -1,0 +1,77 @@
+/* Scoped under .nbl so it does not clash with MUI / the rest of the app */
+.nbl {
+  font-family: Inter, "Public Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  line-height: 1.55;
+  --accent: #0958d9;
+  --ink: #0f1b2d;
+  --muted: #475569;
+  --line: #dbe5f3;
+  --tint: #f5f9ff;
+}
+.nbl, .nbl * { box-sizing: border-box; }
+.nbl a { color: var(--accent); }
+.nbl h1, .nbl h2, .nbl h3, .nbl p { margin: 0; }
+
+
+.nbl .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px 48px; border-bottom: 1px solid #e6ecf5; }
+.nbl .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+.nbl .logo span { color: var(--accent); }
+.nbl .nav { display: flex; align-items: center; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500; }
+.nbl .nav a:not(.btn) { color: #334155; text-decoration: none; }
+.nbl .nav a:not(.btn):hover { color: var(--accent); }
+.nbl .btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 17px; padding: 16px 30px; border-radius: 12px; }
+.nbl .btn-sm { font-size: 15px; padding: 12px 22px; border-radius: 10px; }
+.nbl .btn-primary { background: var(--accent); color: #fff; }
+.nbl .btn-primary:hover { background: #003eb3; color: #fff; }
+.nbl .btn-outline { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
+.nbl .btn-white { background: #fff; color: #0b2a5c; font-weight: 700; }
+.nbl .hero { display: flex; align-items: center; flex-wrap: wrap; gap: 56px; padding: 88px 48px; max-width: 1280px; margin: 0 auto; }
+.nbl .hero-text { flex: 1 1 440px; min-width: 300px; }
+.nbl .pill { display: inline-block; background: #e8f1ff; color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 14px; border-radius: 999px; margin-bottom: 24px; }
+.nbl .hero h1 { font-size: 56px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 20px; }
+.nbl .hero-text p { font-size: 19px; color: var(--muted); max-width: 520px; margin-bottom: 36px; }
+.nbl .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.nbl .hero-visual { flex: 1 1 400px; min-width: 300px; display: flex; justify-content: center; }
+.nbl .invoice-card { width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 60px rgba(9, 88, 217, 0.14); padding: 28px; }
+.nbl .invoice-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.nbl .invoice-title { font-weight: 700; font-size: 20px; }
+.nbl .invoice-no { font-size: 14px; color: #64748b; }
+.nbl .paid { background: #dcfce7; color: #166534; font-weight: 600; font-size: 13px; padding: 5px 12px; border-radius: 999px; }
+.nbl .invoice-lines { display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; font-size: 15px; padding-bottom: 18px; border-bottom: 1px solid #e6ecf5; }
+.nbl .invoice-lines .b { font-weight: 600; }
+.nbl .invoice-lines .muted { color: #64748b; }
+.nbl .invoice-total { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; font-weight: 700; font-size: 20px; }
+.nbl .invoice-total span:last-child { color: var(--accent); }
+.nbl .invoice-btn { margin-top: 22px; background: var(--accent); color: #fff; text-align: center; padding: 13px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+.nbl .section { padding: 88px 48px; }
+.nbl .section-tint { background: var(--tint); }
+.nbl .container { max-width: 1184px; margin: 0 auto; }
+.nbl .center { text-align: center; }
+.nbl h2 { font-size: 40px; letter-spacing: -0.02em; font-weight: 800; }
+.nbl .lead { color: var(--muted); font-size: 18px; max-width: 600px; margin: 12px auto 56px; }
+.nbl .section h2.center:last-child, .nbl #how h2 { margin-bottom: 56px; }
+.nbl .grid { display: grid; gap: 24px; }
+.nbl .features { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.nbl .steps { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; }
+.nbl .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+.nbl .icon-box { width: 44px; height: 44px; border-radius: 12px; background: #e8f1ff; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.nbl .card h3 { font-size: 20px; margin-bottom: 8px; }
+.nbl .card p, .nbl .steps p { color: var(--muted); }
+.nbl .step-n { font-size: 48px; font-weight: 800; color: #bcd4fb; line-height: 1; }
+.nbl .steps h3 { font-size: 22px; margin: 12px 0 8px; }
+.nbl .eco-wrap { padding: 0 48px 88px; }
+.nbl .eco { max-width: 1184px; margin: 0 auto; background: #0b2a5c; color: #fff; border-radius: 24px; padding: 64px 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 32px; }
+.nbl .eco h2 { font-size: 34px; margin-bottom: 12px; }
+.nbl .eco p { font-size: 18px; color: #cfe0fb; max-width: 560px; }
+.nbl .footer { border-top: 1px solid #e6ecf5; padding: 32px 48px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .nbl .header, .nbl .section, .nbl .hero, .nbl .footer { padding-left: 20px; padding-right: 20px; }
+.nbl .eco-wrap { padding: 0 20px 56px; }
+.nbl .eco { padding: 40px 24px; }
+.nbl .hero { padding-top: 48px; padding-bottom: 48px; }
+.nbl .hero h1 { font-size: 38px; }
+.nbl h2 { font-size: 30px; }
+}

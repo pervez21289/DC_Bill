@@ -5,19 +5,21 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace LMS.Repository.Repo
 {
     public class EmailService : IEmailService
     {
-       
-        public readonly AppSettings _appSettings;
-   
 
-        public EmailService( AppSettings appSettings)
+        public readonly AppSettings _appSettings;
+
+
+        public EmailService(AppSettings appSettings)
         {
             _appSettings = appSettings;
         }
@@ -64,6 +66,21 @@ namespace LMS.Repository.Repo
             };
 
             await client.SendMailAsync(msg);
+        }
+
+
+        public async Task SendResetPasswordEmail(string email, string resetToken)
+        {
+            // Load the HTML template
+            var templatePath = Path.Combine(Directory.GetCurrentDirectory(), "Files", "ResetPasswordTemplate.html");
+            string htmlContent = await File.ReadAllTextAsync(templatePath);
+            var resetLink = $"{_appSettings.RedirectUrl}/reset-password?token={resetToken}";
+            // Replace placeholders
+            htmlContent = htmlContent.Replace("{{resetLink}}", resetLink)
+                                     .Replace("{{year}}", DateTime.Now.Year.ToString());
+
+            await SendAsync(email, "Reset your password - NexBillPos", htmlContent);
+            return; 
         }
 
 

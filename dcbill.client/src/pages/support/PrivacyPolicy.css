@@ -1,0 +1,7 @@
+/* Extras on top of TermsAndConditions.css (shared layout/theme) */
+.tc-page h3 {
+  margin: 18px 0 6px;
+  color: #183c31;
+  font-size: 0.95rem;
+}
+.tc-footnote { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }

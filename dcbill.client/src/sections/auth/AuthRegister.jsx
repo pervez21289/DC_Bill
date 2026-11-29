@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import { authService } from 'services/authService';
 
 // material-ui
+import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
@@ -29,13 +30,15 @@ import { strengthColor, strengthIndicator } from 'utils/password-strength';
 // assets
 import EyeOutlined from '@ant-design/icons/EyeOutlined';
 import EyeInvisibleOutlined from '@ant-design/icons/EyeInvisibleOutlined';
+import MailOutlined from '@ant-design/icons/MailOutlined';
 
 export default function AuthRegister() {
-    const navigate = useNavigate();
+    const theme = useTheme();
     const [level, setLevel] = useState();
     const [showPassword, setShowPassword] = useState(false);
     const [serverError, setServerError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [registeredEmail, setRegisteredEmail] = useState(null);
 
     const handleClickShowPassword = () => {
         setShowPassword(!showPassword);
@@ -62,13 +65,13 @@ export default function AuthRegister() {
             const response = await authService.register(values);
 
             if (response.success) {
-                // Navigate to login page with success message
-                navigate('/login', { state: { message: 'Registration successful! Please check your email to verify your account before logging in.' } });
+                // Show the verification card instead of redirecting
+                setRegisteredEmail(values.email);
             } else {
                 setServerError(response.message || 'Registration failed');
                 if (response.errors) {
                     const formErrors = {};
-                    response.errors.forEach(error => {
+                    response.errors.forEach((error) => {
                         if (error.toLowerCase().includes('email')) formErrors.email = error;
                         if (error.toLowerCase().includes('username')) formErrors.username = error;
                     });
@@ -82,6 +85,50 @@ export default function AuthRegister() {
             setSubmitting(false);
         }
     };
+
+    // ---------- Success view: shown after successful registration ----------
+    if (registeredEmail) {
+        return (
+            <Stack sx={{ alignItems: 'center', textAlign: 'center', gap: 2, py: 2 }}>
+                <Box
+                    sx={{
+                        width: 84,
+                        height: 84,
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: theme.palette.primary.lighter || 'primary.light',
+                        color: 'primary.main',
+                        fontSize: 40,
+                        boxShadow: `0 0 0 10px ${theme.palette.primary.lighter || 'rgba(22,119,255,0.08)'}55`
+                    }}
+                >
+                    <MailOutlined />
+                </Box>
+
+                <Typography variant="h4">Email sent for verification</Typography>
+
+                <Typography variant="body1" color="text.secondary">
+                    We've sent a verification link to
+                </Typography>
+                <Typography variant="subtitle1" sx={{ wordBreak: 'break-all' }}>
+                    {registeredEmail}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                    Please verify your email to activate your account. Don't forget to check your spam folder.
+                </Typography>
+
+                <Box sx={{ width: '100%', mt: 1 }}>
+                    <AnimateButton>
+                        <Button fullWidth size="large" variant="contained" component={RouterLink} to="/login">
+                            Go to Login
+                        </Button>
+                    </AnimateButton>
+                </Box>
+            </Stack>
+        );
+    }
 
     return (
         <>

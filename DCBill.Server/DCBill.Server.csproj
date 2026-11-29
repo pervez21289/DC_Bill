@@ -25,6 +25,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Files\ResetPasswordTemplate.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Files\VerifyEmail.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

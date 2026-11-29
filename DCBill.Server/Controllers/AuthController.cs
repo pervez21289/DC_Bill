@@ -6,11 +6,13 @@ using LMS.Repository.Repo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using Razorpay.Api;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Windows.System;
 
 namespace LMS.API.Controllers
 {
@@ -20,13 +22,15 @@ namespace LMS.API.Controllers
     {
         private readonly IUserRepository _userRepository;
         private readonly IConfiguration _configuration;        
-        private readonly IEmailService _emailService;   
+        private readonly IEmailService _emailService;
+        private readonly IBackgroundLogService _backgroundLogService;
 
-        public AuthController(IUserRepository userRepository, IConfiguration configuration, IEmailService emailService)
+        public AuthController(IUserRepository userRepository, IConfiguration configuration, IEmailService emailService,IBackgroundLogService backgroundLogService)
         {
             _userRepository = userRepository;
             _configuration = configuration;
             _emailService = emailService;
+            _backgroundLogService= backgroundLogService;
         }
 
         [HttpPost("login")]
@@ -189,7 +193,11 @@ namespace LMS.API.Controllers
 
 
 
-                await _emailService.SendVerificationEmailAsync(user.Email, user.FullName, token);
+                //await _emailService.SendVerificationEmailAsync(user.Email, user.FullName, token);
+
+
+                _backgroundLogService.Enqueue(svc => svc.SendVerificationEmailAsync(user.Email, user.FullName, token));
+
 
                 return Ok(new ApiResponse<object>
                 {
@@ -371,6 +379,46 @@ namespace LMS.API.Controllers
                     Success = false,
                     Message = $"Failed to revoke tokens: {ex.Message}"
                 });
+            }
+        }
+
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+        {
+            try
+            {
+                var result = await _userRepository.ForgotPasswordAsync(request);
+                if (!string.IsNullOrEmpty(result))
+                {
+                    _backgroundLogService.Enqueue(svc => svc.SendResetPasswordEmail(request.Email, result));
+
+                    return Ok(new { Success = true, Message = "Password reset email sent successfully." });
+                }
+                return BadRequest(new { Success = false, Message = "Failed to send password reset email." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Message = "Error occurred", Error = ex.Message });
+            }
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+        {
+            try
+            {
+                var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+                var result = await _userRepository.ResetPasswordAsync(request.Token, passwordHash);
+                if (result)
+                {
+                    return Ok(new { Success = true, Message = "Password reset successfully." });
+                }
+                return BadRequest(new { Success = false, Message = "Failed to reset password." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Message = "Error occurred", Error = ex.Message });
             }
         }
 

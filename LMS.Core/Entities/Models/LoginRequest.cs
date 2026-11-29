@@ -13,6 +13,8 @@ namespace LMS.Core.Models
         public string Password { get; set; } = string.Empty;
     }
 
+
+
     // Register Request
     public class RegisterRequest
     {

@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
@@ -12,6 +11,9 @@ namespace LMS.Core.Interfaces
     public interface IBackgroundLogService
     {
         void Enqueue(RequestInfo requestInfo);
+
+        // Queue any IEmailService call to run in the background
+        void Enqueue(Func<IEmailService, Task> emailJob);
     }
 
 }

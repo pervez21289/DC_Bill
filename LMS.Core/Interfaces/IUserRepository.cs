@@ -1,5 +1,6 @@
 ﻿// LMS.Core/Interfaces/IUserRepository.cs
 using LMS.Core.Entities;
+using LMS.Core.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -40,5 +41,7 @@ namespace LMS.Core.Interfaces
         Task RevokeAllRefreshTokensAsync(int userId);
 
         Task<VerifyEmailResult> VerifyEmailAsync(string email, string tokenHash);
+        Task<string> ForgotPasswordAsync(ForgotPasswordRequest request);
+        Task<bool> ResetPasswordAsync(string token, string passwordHash);
     }
 }

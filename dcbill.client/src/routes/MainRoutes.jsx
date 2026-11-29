@@ -25,16 +25,12 @@ import Support from '../pages/support';
 // ==============================|| MAIN ROUTING ||============================== //
 
 const MainRoutes = {
-    path: '/',
     element: <ProtectedRoute />,       // 🔒 Guards all children below
     children: [
         {
             element: <DashboardLayout />,
             children: [
-                {
-                    path: '/',
-                    element: <DashboardDefault />
-                },
+               
                 {
                     path: 'dashboard/default',
                     element: <DashboardDefault />

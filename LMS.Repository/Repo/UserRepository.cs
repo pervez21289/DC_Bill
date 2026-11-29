@@ -1,6 +1,7 @@
 ﻿// LMS.API/Repositories/UserRepository.cs
 using LMS.Core.Entities;
 using LMS.Core.Interfaces;
+using LMS.Core.Models;
 using LMS.Repo.Repository;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -283,6 +284,39 @@ namespace LMS.API.Repositories
                 Success = false,
                 Message = "Verification failed"
             };
+        }
+
+        public async Task<string> ForgotPasswordAsync(ForgotPasswordRequest forgotPasswordRequest)
+        {
+            try
+            {
+                // Generate a reset token
+                var resetToken = Guid.NewGuid().ToString();
+
+                // Save the token in the database (you can create a new table or column for this purpose)
+                await ExecuteAsync("UpdateUserResetToken", new { Email = forgotPasswordRequest.Email, ResetToken = resetToken }, commandType: CommandType.StoredProcedure);
+
+                return resetToken;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task<bool> ResetPasswordAsync(string token, string passwordHash)
+        {
+            try
+            {
+                // Update the password in the database
+                await ExecuteAsync("ResetUserPassword", new { ResetToken = token, PasswordHash = passwordHash }, commandType: CommandType.StoredProcedure);
+
+                return true;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
     }
