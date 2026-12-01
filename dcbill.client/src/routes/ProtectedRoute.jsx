@@ -5,7 +5,7 @@ import { selectIsAuthenticated } from 'store/authSlice';
 export default function ProtectedRoute() {
     const isAuthenticated = useSelector(selectIsAuthenticated);
     const location = useLocation();
-    debugger;
+  
     if (!isAuthenticated) {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }

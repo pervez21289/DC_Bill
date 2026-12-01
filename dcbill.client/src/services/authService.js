@@ -124,6 +124,12 @@ export const authService = {
         const response = await api.post('/Auth/resend-verification', { email });
         return response.data;
     },
+
+    async ResetPassword({ token, newPassword }) {
+        debugger;
+        const res = await api.post(`/Auth/reset-password`, { token, newPassword });
+        return res.data;
+    }
 };
 
 export default authService;

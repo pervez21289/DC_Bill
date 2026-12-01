@@ -59,11 +59,11 @@ const getPaymentStatus = (val) => PAYMENT_STATUS[val] ?? PAYMENT_STATUS[3];
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 const sx = {
-    page: { minHeight: '100vh', bgcolor: T.bg, p: { xs: 2, sm: 3 } },
+    page: { minHeight: '100vh', bgcolor: T.bg, p: { xs: 1, sm: 1.5, md: 2 } },
     actionBar: {
         bgcolor: T.card, border: `1px solid ${T.border}`, borderRadius: '12px',
-        px: 2.5, py: 1.5, mb: 3, display: 'flex', justifyContent: 'space-between',
-        alignItems: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+        px: { xs: 1.25, sm: 2 }, py: 0.75, mb: 1.5, display: 'flex', justifyContent: 'space-between',
+        alignItems: 'center', gap: 1, boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     },
     invoiceCard: {
         bgcolor: T.card, border: `1px solid ${T.border}`, borderRadius: '16px',
@@ -71,32 +71,41 @@ const sx = {
     },
     docHeader: {
         background: `linear-gradient(135deg, ${T.navy} 0%, #2a3f6e 100%)`,
-        px: 4, py: 3, display: 'flex', justifyContent: 'space-between',
-        alignItems: 'flex-start', flexWrap: 'wrap', gap: 2,
+        px: { xs: 2, sm: 3 }, py: 1.75, display: 'flex', justifyContent: 'space-between',
+        alignItems: 'center', flexWrap: 'wrap', gap: 1.5,
     },
-    docBody: { px: { xs: 2.5, sm: 4 }, py: 3 },
-    sectionCard: { border: `1px solid ${T.border}`, borderRadius: '10px', p: 2.5, bgcolor: T.tableHead },
+    docBody: { px: { xs: 1.5, sm: 3 }, py: 2 },
+    sectionCard: { border: `1px solid ${T.border}`, borderRadius: '10px', px: 2, py: 1.25, bgcolor: T.tableHead },
+    // Desktop: table fills the remaining viewport height (never less than ~6 rows) and scrolls inside.
+    tableWrap: {
+        border: `1px solid ${T.border}`, borderRadius: '10px', overflow: 'auto',
+        maxHeight: { xs: 'none', md: 'max(260px, calc(100vh - 350px))' },
+    },
+    hideXs: { display: { xs: 'none', sm: 'table-cell' } },
     tableHead: {
         '& .MuiTableCell-head': {
             bgcolor: T.navy, color: '#fff', fontWeight: 600, fontSize: '0.72rem',
-            letterSpacing: '0.05em', textTransform: 'uppercase', py: 1.5, borderBottom: 'none',
+            letterSpacing: '0.05em', textTransform: 'uppercase', py: 1, px: { xs: 1, sm: 2 },
+            borderBottom: 'none',
         },
     },
     tableRow: {
         '&:nth-of-type(even)': { bgcolor: T.stripe },
         '&:last-child td': { borderBottom: 'none' },
-        '& .MuiTableCell-body': { fontSize: '0.82rem', color: T.text, py: 1.4 },
+        '& .MuiTableCell-body': {
+            fontSize: '0.82rem', color: T.text, py: { xs: 0.9, sm: 0.7 }, px: { xs: 1, sm: 2 },
+        },
     },
     summaryBox: {
         border: `1px solid ${T.blueBorder}`, borderRadius: '10px',
-        bgcolor: T.blueSoft, overflow: 'hidden', minWidth: 300,
+        bgcolor: T.blueSoft, overflow: 'hidden', width: '100%',
     },
-    summaryRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2.5, py: 1.2 },
-    summaryTotal: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2.5, py: 1.6, bgcolor: T.navy },
+    summaryRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 0.8 },
+    summaryTotal: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 1.2, bgcolor: T.navy },
     pill: {
         display: 'inline-flex', alignItems: 'center', gap: 0.6,
         bgcolor: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)',
-        borderRadius: '6px', px: 1.5, py: 0.5,
+        borderRadius: '6px', px: 1.2, py: 0.35,
     },
 };
 
@@ -109,16 +118,19 @@ const fmtDate = (d) => {
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-function SectionHeading({ children }) {
+function SectionHeading({ children, aside, mb = 1.5 }) {
     return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-            <Box sx={{ width: 3, height: 18, bgcolor: T.blue, borderRadius: 2 }} />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb }}>
+            <Box sx={{ width: 3, height: 16, bgcolor: T.blue, borderRadius: 2 }} />
             <Typography sx={{
                 fontSize: '0.72rem', fontWeight: 700, color: T.muted,
                 letterSpacing: '0.07em', textTransform: 'uppercase',
             }}>
                 {children}
             </Typography>
+            {aside && (
+                <Typography sx={{ ml: 'auto', fontSize: '0.72rem', color: T.faint }}>{aside}</Typography>
+            )}
         </Box>
     );
 }
@@ -171,8 +183,9 @@ function PaymentStatusCard({ currentStatus, onStatusChange, updating }) {
                         border: `1.5px solid ${s.border}`,
                         borderRadius: '10px',
                         bgcolor: s.bg,
-                        p: 2,
-                        minWidth: 190,
+                        p: 1.5,
+                        width: '100%',
+                        boxSizing: 'border-box',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 0.5,
@@ -427,8 +440,18 @@ export default function InvoiceView() {
 
     const btnBase = {
         textTransform: 'none', fontWeight: 600, fontSize: '0.8rem',
-        borderRadius: '8px', px: 2, py: 0.8,
+        borderRadius: '8px', px: { xs: 1, sm: 2 }, py: 0.6, minWidth: { xs: 40, sm: 64 },
+        '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 }, ml: { xs: 0, sm: -0.5 } },
     };
+    const btnLabel = { display: { xs: 'none', sm: 'inline' } };
+
+    const lineItems = currentInvoice.details || [];
+    const partyAddressLine = [
+        currentInvoice.partyAddress,
+        [currentInvoice.partyCity, currentInvoice.partyPinCode, currentInvoice.partyState].filter(Boolean).join(' – '),
+    ].filter(Boolean).join(', ');
+    const companyAddressLine = [billingData?.address, billingData?.city, billingData?.state, billingData?.pinCode]
+        .filter(Boolean).join(', ');
 
     return (
         <>
@@ -443,7 +466,7 @@ export default function InvoiceView() {
                     >
                         Invoices
                     </Button>
-                    <Box sx={{ display: 'flex', gap: 1.2, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         <Tooltip title="Preview as PDF">
                             <Button
                                 variant="outlined"
@@ -452,7 +475,7 @@ export default function InvoiceView() {
                                 disabled={pdfLoading}
                                 sx={{ ...btnBase, color: T.blue, borderColor: T.blueBorder, '&:hover': { bgcolor: T.blueSoft } }}
                             >
-                                Preview
+                                <Box component="span" sx={btnLabel}>Preview</Box>
                             </Button>
                         </Tooltip>
                         <InvoicePDFButton invoice={currentInvoice} billingData={billingData} variant="button" />
@@ -464,7 +487,7 @@ export default function InvoiceView() {
                                 disabled={printLoading}
                                 sx={{ ...btnBase, bgcolor: T.navy, '&:hover': { bgcolor: '#243260' }, boxShadow: 'none' }}
                             >
-                                Print
+                                <Box component="span" sx={btnLabel}>Print</Box>
                             </Button>
                         </Tooltip>
                         {/* ── Send Reminder Button ── */}
@@ -474,14 +497,9 @@ export default function InvoiceView() {
                                 onClick={() => setReminderDialogOpen(true)}
                                 disabled={currentInvoice?.paymentStatus === 1 || reminderSending}
                                 startIcon={<EmailIcon sx={{ fontSize: '1rem' }} />}
-                                sx={{
-                                    ...btnBase,
-                                    color: '#d97706',
-                                    borderColor: '#fcd34d',
-                                    '&:hover': { bgcolor: '#fef3c7' }
-                                }}
+                                sx={{ ...btnBase, color: '#d97706', borderColor: '#fcd34d', '&:hover': { bgcolor: '#fef3c7' } }}
                             >
-                                {reminderSending ? 'Sending...' : 'Remind'}
+                                <Box component="span" sx={btnLabel}>{reminderSending ? 'Sending...' : 'Remind'}</Box>
                             </Button>
                         </Tooltip>
                     </Box>
@@ -490,214 +508,238 @@ export default function InvoiceView() {
                 {/* ── Invoice Document Card ───────────────────────────────────── */}
                 <Box sx={sx.invoiceCard}>
 
-                    {/* Header band */}
+                    {/* Header band (compact, single row on desktop) */}
                     <Box sx={sx.docHeader}>
-                        {/* Left: company info */}
-                        <Box>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                                <Box sx={{
-                                    width: 32, height: 32, bgcolor: 'rgba(255,255,255,0.15)',
-                                    borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                }}>
-                                    <ReceiptIcon sx={{ fontSize: '1.1rem', color: '#fff' }} />
-                                </Box>
-                                <Typography sx={{
-                                    color: 'rgba(255,255,255,0.7)', fontSize: '0.7rem', fontWeight: 700,
-                                    letterSpacing: '0.12em', textTransform: 'uppercase',
-                                }}>
-                                    Tax Invoice
-                                </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                            <Box sx={{
+                                width: 36, height: 36, flexShrink: 0, bgcolor: 'rgba(255,255,255,0.15)',
+                                borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                                <ReceiptIcon sx={{ fontSize: '1.2rem', color: '#fff' }} />
                             </Box>
-                            {billingData?.companyName && (
-                                <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '1.25rem', mb: 0.5 }}>
-                                    {billingData.companyName}
-                                </Typography>
-                            )}
-                            {(billingData?.address || billingData?.city) && (
-                                <Typography sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.78rem', maxWidth: 320 }}>
-                                    {[billingData.address, billingData.city, billingData.state, billingData.pinCode].filter(Boolean).join(', ')}
-                                </Typography>
-                            )}
+                            <Box sx={{ minWidth: 0 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                    <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.3 }}>
+                                        {billingData?.companyName || 'Tax Invoice'}
+                                    </Typography>
+                                    {billingData?.companyName && (
+                                        <Box sx={{
+                                            bgcolor: 'rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.85)',
+                                            fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em',
+                                            textTransform: 'uppercase', borderRadius: '4px', px: 0.8, py: 0.15,
+                                        }}>
+                                            Tax Invoice
+                                        </Box>
+                                    )}
+                                </Box>
+                                {companyAddressLine && (
+                                    <Typography sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', lineHeight: 1.4 }}>
+                                        {companyAddressLine}
+                                    </Typography>
+                                )}
+                            </Box>
                         </Box>
 
-                        {/* Right: invoice meta + payment status badge */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', sm: 'flex-end' }, gap: 1.2 }}>
-                            <Box sx={sx.pill}>
-                                <TagIcon sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }} />
-                                <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
-                                    {currentInvoice.invoiceNo}
-                                </Typography>
-                            </Box>
-                            <Box sx={sx.pill}>
-                                <CalendarIcon sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }} />
-                                <Typography sx={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.85)' }}>
-                                    {fmtDate(currentInvoice.invoiceDate)}
-                                </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 0.6 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                <Box sx={sx.pill}>
+                                    <TagIcon sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }} />
+                                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
+                                        {currentInvoice.invoiceNo}
+                                    </Typography>
+                                </Box>
+                                <Box sx={sx.pill}>
+                                    <CalendarIcon sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }} />
+                                    <Typography sx={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.85)' }}>
+                                        {fmtDate(currentInvoice.invoiceDate)}
+                                    </Typography>
+                                </Box>
+                                <PaymentStatusBadge status={currentInvoice.paymentStatus} />
                             </Box>
                             {billingData?.gstin && (
                                 <Typography sx={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.5)' }}>
                                     GSTIN: {billingData.gstin}
                                 </Typography>
                             )}
-                            <PaymentStatusBadge status={currentInvoice.paymentStatus} />
                         </Box>
                     </Box>
 
-                    {/* Body */}
+                    {/* Body: main column + sticky summary column on desktop */}
                     <Box sx={sx.docBody}>
+                        <Box sx={{
+                            display: 'grid', alignItems: 'start', gap: 2,
+                            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 300px' },
+                        }}>
 
-                        {/* Bill To */}
-                        <Box sx={{ mb: 3 }}>
-                            <SectionHeading>Bill To</SectionHeading>
-                            <Box sx={{ ...sx.sectionCard, display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                                <Box sx={{ flex: '1 1 200px' }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.8 }}>
-                                        <PersonIcon sx={{ fontSize: '1rem', color: T.blue }} />
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: T.text }}>
-                                            {currentInvoice.partyName}
+                            {/* ── Main column ── */}
+                            <Box sx={{ minWidth: 0 }}>
+
+                                {/* Bill To (compact) */}
+                                <Box sx={{
+                                    ...sx.sectionCard, mb: 1.5, display: 'flex', flexWrap: 'wrap',
+                                    alignItems: 'center', justifyContent: 'space-between', gap: 1.5,
+                                }}>
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography sx={{
+                                            fontSize: '0.65rem', fontWeight: 700, color: T.faint,
+                                            letterSpacing: '0.07em', textTransform: 'uppercase', lineHeight: 1.3,
+                                        }}>
+                                            Bill To
                                         </Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                                            <PersonIcon sx={{ fontSize: '1rem', color: T.blue }} />
+                                            <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: T.text }}>
+                                                {currentInvoice.partyName}
+                                            </Typography>
+                                        </Box>
+                                        {partyAddressLine && (
+                                            <Typography sx={{ fontSize: '0.78rem', color: T.muted }}>
+                                                {partyAddressLine}
+                                            </Typography>
+                                        )}
                                     </Box>
-                                    {currentInvoice.partyAddress && (
-                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted, mb: 0.3 }}>
-                                            {currentInvoice.partyAddress}
+                                    {currentInvoice.partyGSTIN && (
+                                        <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+                                            <Typography sx={{
+                                                fontSize: '0.65rem', color: T.faint, fontWeight: 700,
+                                                textTransform: 'uppercase', letterSpacing: '0.07em', lineHeight: 1.3,
+                                            }}>
+                                                GSTIN
+                                            </Typography>
+                                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: T.text, fontFamily: 'monospace' }}>
+                                                {currentInvoice.partyGSTIN}
+                                            </Typography>
+                                        </Box>
+                                    )}
+                                </Box>
+
+                                {/* Line Items (dense rows, sticky header, scrolls inside on desktop only if long) */}
+                                <SectionHeading mb={0.75} aside={`${lineItems.length} ${lineItems.length === 1 ? 'item' : 'items'}`}>
+                                    Line Items
+                                </SectionHeading>
+                                <TableContainer sx={sx.tableWrap}>
+                                    <Table size="small" stickyHeader>
+                                        <TableHead sx={sx.tableHead}>
+                                            <TableRow>
+                                                <TableCell align="center" sx={{ width: { xs: 32, sm: 48 } }}>#</TableCell>
+                                                <TableCell>Description</TableCell>
+                                                <TableCell align="center" sx={sx.hideXs}>HSN Code</TableCell>
+                                                <TableCell align="center" sx={sx.hideXs}>Qty</TableCell>
+                                                <TableCell align="right" sx={sx.hideXs}>Rate</TableCell>
+                                                <TableCell align="right">Amount</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {lineItems.map((item, i) => (
+                                                <TableRow key={i} sx={sx.tableRow}>
+                                                    <TableCell align="center">
+                                                        <Typography sx={{ fontSize: '0.75rem', color: T.faint, fontWeight: 600 }}>{i + 1}</Typography>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Typography sx={{ fontWeight: 600, fontSize: '0.83rem', color: T.text, lineHeight: 1.35 }}>
+                                                            {item.itemName}
+                                                        </Typography>
+                                                        {/* Phones: Qty, Rate and HSN fold under the name */}
+                                                        <Typography sx={{ display: { xs: 'block', sm: 'none' }, fontSize: '0.72rem', color: T.muted }}>
+                                                            {item.quantity} × {fmt(item.rate)}{item.hsnCode ? `  •  HSN ${item.hsnCode}` : ''}
+                                                        </Typography>
+                                                    </TableCell>
+                                                    <TableCell align="center" sx={sx.hideXs}>
+                                                        <Typography sx={{ fontSize: '0.78rem', color: T.muted, fontFamily: 'monospace' }}>
+                                                            {item.hsnCode || '—'}
+                                                        </Typography>
+                                                    </TableCell>
+                                                    <TableCell align="center" sx={sx.hideXs}>
+                                                        <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: T.text }}>{item.quantity}</Typography>
+                                                    </TableCell>
+                                                    <TableCell align="right" sx={sx.hideXs}>
+                                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
+                                                            {fmt(item.rate)}
+                                                        </Typography>
+                                                    </TableCell>
+                                                    <TableCell align="right">
+                                                        <Typography sx={{ fontSize: '0.83rem', fontWeight: 700, color: T.text, fontVariantNumeric: 'tabular-nums' }}>
+                                                            {fmt(item.amount)}
+                                                        </Typography>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                            {lineItems.length === 0 && (
+                                                <TableRow>
+                                                    <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                                                        <Typography sx={{ color: T.faint, fontSize: '0.85rem' }}>
+                                                            No line items on this invoice.
+                                                        </Typography>
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+
+                                {/* Footer */}
+                                <Box sx={{
+                                    mt: 1.5, pt: 1.25, borderTop: `1px dashed ${T.border}`,
+                                    display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: 2,
+                                }}>
+                                    <Typography sx={{ fontSize: '0.78rem', color: T.faint }}>Thank you for your business!</Typography>
+                                    {billingData?.mobileNumber && (
+                                        <Typography sx={{ fontSize: '0.75rem', color: T.faint }}>
+                                            Contact: {billingData.mobileNumber}
                                         </Typography>
                                     )}
-                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>
-                                        {[currentInvoice.partyCity, currentInvoice.partyPinCode, currentInvoice.partyState].filter(Boolean).join(' – ')}
-                                    </Typography>
                                 </Box>
-                                {currentInvoice.partyGSTIN && (
-                                    <Box sx={{ flex: '0 0 auto' }}>
-                                        <Typography sx={{
-                                            fontSize: '0.7rem', color: T.faint, fontWeight: 600,
-                                            textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.3,
-                                        }}>
-                                            GSTIN
-                                        </Typography>
-                                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: T.text, fontFamily: 'monospace' }}>
-                                            {currentInvoice.partyGSTIN}
+                            </Box>
+
+                            {/* ── Side column: payment status + totals (below the table on phones) ── */}
+                            <Box sx={{
+                                display: 'flex', flexDirection: 'column', gap: 1.5,
+                                position: { md: 'sticky' }, top: { md: 12 },
+                            }}>
+                                <PaymentStatusCard
+                                    currentStatus={currentInvoice.paymentStatus}
+                                    onStatusChange={handleStatusChange}
+                                    updating={statusUpdating}
+                                />
+
+                                <Box sx={sx.summaryBox}>
+                                    <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
+                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>Subtotal</Typography>
+                                        <Typography sx={{ fontSize: '0.88rem', fontWeight: 600, color: T.text, fontVariantNumeric: 'tabular-nums' }}>
+                                            {fmt(subtotal)}
                                         </Typography>
                                     </Box>
-                                )}
-                            </Box>
-                        </Box>
-
-                        {/* Line Items */}
-                        <Box sx={{ mb: 3 }}>
-                            <SectionHeading>Line Items</SectionHeading>
-                            <TableContainer sx={{ border: `1px solid ${T.border}`, borderRadius: '10px', overflow: 'hidden' }}>
-                                <Table size="small">
-                                    <TableHead sx={sx.tableHead}>
-                                        <TableRow>
-                                            <TableCell align="center" sx={{ width: 50 }}>#</TableCell>
-                                            <TableCell>Description</TableCell>
-                                            <TableCell align="center">HSN Code</TableCell>
-                                            <TableCell align="center">Qty</TableCell>
-                                            <TableCell align="right">Rate</TableCell>
-                                            <TableCell align="right">Amount</TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {currentInvoice.details?.map((item, i) => (
-                                            <TableRow key={i} sx={sx.tableRow}>
-                                                <TableCell align="center">
-                                                    <Typography sx={{ fontSize: '0.75rem', color: T.faint, fontWeight: 600 }}>{i + 1}</Typography>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Typography sx={{ fontWeight: 600, fontSize: '0.83rem', color: T.text }}>{item.itemName}</Typography>
-                                                </TableCell>
-                                                <TableCell align="center">
-                                                    <Typography sx={{ fontSize: '0.78rem', color: T.muted, fontFamily: 'monospace' }}>
-                                                        {item.hsnCode || '—'}
-                                                    </Typography>
-                                                </TableCell>
-                                                <TableCell align="center">
-                                                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: T.text }}>{item.quantity}</Typography>
-                                                </TableCell>
-                                                <TableCell align="right">
-                                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
-                                                        {fmt(item.rate)}
-                                                    </Typography>
-                                                </TableCell>
-                                                <TableCell align="right">
-                                                    <Typography sx={{ fontSize: '0.83rem', fontWeight: 700, color: T.text, fontVariantNumeric: 'tabular-nums' }}>
-                                                        {fmt(item.amount)}
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                        {(!currentInvoice.details || currentInvoice.details.length === 0) && (
-                                            <TableRow>
-                                                <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
-                                                    <Typography sx={{ color: T.faint, fontSize: '0.85rem' }}>
-                                                        No line items on this invoice.
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Box>
-
-                        {/* Summary + Payment Status */}
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 3, flexWrap: 'wrap' }}>
-
-                            {/* ── Editable Payment Status Card ── */}
-                            <PaymentStatusCard
-                                currentStatus={currentInvoice.paymentStatus}
-                                onStatusChange={handleStatusChange}
-                                updating={statusUpdating}
-                            />
-
-                            {/* ── Financial Summary ── */}
-                            <Box sx={sx.summaryBox}>
-                                <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
-                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>Subtotal</Typography>
-                                    <Typography sx={{ fontSize: '0.88rem', fontWeight: 600, color: T.text, fontVariantNumeric: 'tabular-nums' }}>
-                                        {fmt(subtotal)}
-                                    </Typography>
-                                </Box>
-                                <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
-                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>CGST @ {cgstPercent}%</Typography>
-                                    <Typography sx={{ fontSize: '0.88rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
-                                        {fmt(cgstAmount)}
-                                    </Typography>
-                                </Box>
-                                <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
-                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>SGST @ {sgstPercent}%</Typography>
-                                    <Typography sx={{ fontSize: '0.88rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
-                                        {fmt(sgstAmount)}
-                                    </Typography>
-                                </Box>
-                                <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
-                                    <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>Total GST ({gstPercent}%)</Typography>
-                                    <Typography sx={{ fontSize: '0.88rem', color: T.blue, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                                        {fmt(totalGST)}
-                                    </Typography>
-                                </Box>
-                                <Box sx={sx.summaryTotal}>
-                                    <Typography sx={{
-                                        fontSize: '0.88rem', fontWeight: 700, color: 'rgba(255,255,255,0.8)',
-                                        letterSpacing: '0.04em', textTransform: 'uppercase',
-                                    }}>
-                                        Grand Total
-                                    </Typography>
-                                    <Typography sx={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
-                                        {fmt(grandTotal)}
-                                    </Typography>
+                                    <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
+                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>CGST @ {cgstPercent}%</Typography>
+                                        <Typography sx={{ fontSize: '0.88rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
+                                            {fmt(cgstAmount)}
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
+                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>SGST @ {sgstPercent}%</Typography>
+                                        <Typography sx={{ fontSize: '0.88rem', color: T.muted, fontVariantNumeric: 'tabular-nums' }}>
+                                            {fmt(sgstAmount)}
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={{ ...sx.summaryRow, borderBottom: `1px solid ${T.blueBorder}` }}>
+                                        <Typography sx={{ fontSize: '0.82rem', color: T.muted }}>Total GST ({gstPercent}%)</Typography>
+                                        <Typography sx={{ fontSize: '0.88rem', color: T.blue, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                                            {fmt(totalGST)}
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={sx.summaryTotal}>
+                                        <Typography sx={{
+                                            fontSize: '0.88rem', fontWeight: 700, color: 'rgba(255,255,255,0.8)',
+                                            letterSpacing: '0.04em', textTransform: 'uppercase',
+                                        }}>
+                                            Grand Total
+                                        </Typography>
+                                        <Typography sx={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
+                                            {fmt(grandTotal)}
+                                        </Typography>
+                                    </Box>
                                 </Box>
                             </Box>
-                        </Box>
-
-                        {/* Footer */}
-                        <Box sx={{ pt: 2.5, borderTop: `1px dashed ${T.border}`, textAlign: 'center' }}>
-                            <Typography sx={{ fontSize: '0.8rem', color: T.faint }}>Thank you for your business!</Typography>
-                            {billingData?.mobileNumber && (
-                                <Typography sx={{ fontSize: '0.75rem', color: T.faint, mt: 0.5 }}>
-                                    Contact: {billingData.mobileNumber}
-                                </Typography>
-                            )}
                         </Box>
                     </Box>
                 </Box>

@@ -169,16 +169,7 @@ export default function InvoiceSummary({
                     </TableBody>
                 </Table>
 
-                <Box sx={{
-                    textAlign: 'center',
-                    mt: 0.5,
-                    pt: 0.3,
-                    borderTop: '1px solid #999',
-                    fontSize: '10px',
-                    fontWeight: 'bold'
-                }}>
-                    DHANRAJ CITY DEVELOPERS
-                </Box>
+             
             </Box>
         </Paper>
     );

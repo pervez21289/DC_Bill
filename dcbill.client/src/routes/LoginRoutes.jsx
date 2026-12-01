@@ -12,6 +12,7 @@ const TermsAndConditions = Loadable(lazy(() => import('pages/support/TermsAndCon
 const PrivacyPolicy = Loadable(lazy(() => import('pages/support/PrivacyPolicy')));
 const LandingPage = Loadable(lazy(() => import('pages/landing/LandingPage')));
 import ForgotPage from '../pages/auth/Forgot';
+import ResetPassword from '../pages/auth/ResetPassword'
 
 function GuestRoute() {
     const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -29,13 +30,18 @@ const LoginRoutes = {
                 { path: 'register', element: <RegisterPage /> },
                 { path: 'verify-email', element: <VerifyEmail /> },
                 {
-                    path: '/forgot-password',
+                    path: 'forgot-password',
                     element: <ForgotPage />
+                },
+                {
+                    path: 'reset-password',
+                    element: <ResetPassword />
                 }
             ]
         },
         { path: 'terms-and-conditions', element: <TermsAndConditions /> },
-        { path: 'Privacy-Policy', element: <PrivacyPolicy /> }
+        { path: 'Privacy-Policy', element: <PrivacyPolicy /> },
+        
     ]
 };
 
