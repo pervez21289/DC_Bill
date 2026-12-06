@@ -40,7 +40,7 @@ namespace LMS.API.Repositories.Interfaces
         /// <summary>
         /// Delete invoice (soft delete)
         /// </summary>
-        Task<int> DeleteInvoiceAsync(long id);
+        Task<bool> DeleteInvoiceAsync(long id);
 
         /// <summary>
         /// Check if invoice exists
@@ -51,5 +51,6 @@ namespace LMS.API.Repositories.Interfaces
         /// Get invoice number by ID
         /// </summary>
         Task<string> GetInvoiceNumberAsync(long id);
+
     }
 }

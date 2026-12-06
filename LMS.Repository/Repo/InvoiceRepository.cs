@@ -114,11 +114,12 @@ namespace LMS.Repository.Repo
             return await ExecuteScalarAsync<int>(sql, parameters, CommandType.StoredProcedure);
         }
 
-        public async Task<int> DeleteInvoiceAsync(long id)
+        public async Task<bool> DeleteInvoiceAsync(long id)
         {
             var parameters = new { Id = id };
             var sql = "USP_DeleteInvoice";
-            return await ExecuteAsync(sql, parameters, CommandType.StoredProcedure);
+            var result = await ExecuteAsync(sql, parameters, CommandType.StoredProcedure);
+            return result > 0;
         }
 
         public async Task<bool> InvoiceExistsAsync(long id)

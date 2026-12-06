@@ -64,6 +64,17 @@ namespace LMS.API.Controllers
             }
         }
 
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> Delete(long id)
+        {
+            var deleted = await _invoiceRepository.DeleteInvoiceAsync(id);
+
+            if (!deleted)
+                return NotFound(new { message = "Invoice not found." });
+
+            return Ok(new { message = "Invoice deleted successfully." });
+        }
+
         [HttpPost]
         public async Task<ActionResult<ApiResponse<int>>> CreateInvoice([FromBody] CreateInvoiceRequest request)
         {

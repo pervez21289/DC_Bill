@@ -30,5 +30,11 @@ export const invoiceService = {
     async sendReminder(invoiceId, customMessage) {
         const response = await api.post(`/Notification/send-reminder/${invoiceId}`, customMessage || '');
         return response.data;
-    }
+    },
+    // PLACEHOLDER: replace the body with your real delete endpoint call.
+    async delete(id) {
+        const response = await api.delete(`/Invoice/${id}`);
+        return response.data;
+    },
+
 };

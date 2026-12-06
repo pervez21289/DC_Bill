@@ -1,6 +1,6 @@
 // components/InvoiceGrid/InvoiceGridColumns.jsx
 import { Box, Typography, Chip, IconButton } from '@mui/material';
-import { Visibility as ViewIcon } from '@mui/icons-material';
+import { Visibility as ViewIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import InvoicePDFButton from './../Pdf/InvoicePDFButton';
 
@@ -47,7 +47,7 @@ const cellText = {
     textOverflow: 'ellipsis',
 };
 
-export const useInvoiceColumns = (billingData = null) => {
+export const useInvoiceColumns = (billingData = null, onDelete = () => { }) => {
     const navigate = useNavigate();
 
     return [
@@ -192,7 +192,7 @@ export const useInvoiceColumns = (billingData = null) => {
         {
             field: 'actions',
             headerName: 'Actions',
-            width: 100,
+            width: 130,
             headerAlign: 'center',
             align: 'center',
             sortable: false,
@@ -212,6 +212,15 @@ export const useInvoiceColumns = (billingData = null) => {
                         invoiceNo={params.row.invoiceNo}
                         billingData={billingData}
                     />
+                    <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => onDelete(params.row)}
+                        sx={{ p: 0.5 }}
+                        title="Delete Invoice"
+                    >
+                        <DeleteIcon sx={{ fontSize: '1.1rem' }} />
+                    </IconButton>
                 </Cell>
             ),
         },

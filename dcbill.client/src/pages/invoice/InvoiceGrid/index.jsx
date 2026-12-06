@@ -32,7 +32,7 @@ export default function InvoiceGrid() {
         return `${year}-${month}-${day}`;
     };
 
-    const fetchInvoicesData = useCallback((search, page, pageSize, start, end) => {
+    const fetchInvoicesData = useCallback((search, page, pageSize, start, end, force = false) => {
    
         const filters = {
             page: page + 1,
@@ -43,7 +43,7 @@ export default function InvoiceGrid() {
         };
 
         const filtersStr = JSON.stringify(filters);
-        if (filtersStr !== filtersRef.current) {
+        if (force || filtersStr !== filtersRef.current) {
             filtersRef.current = filtersStr;
             dispatch(fetchInvoices(filters));
         }
@@ -102,6 +102,25 @@ export default function InvoiceGrid() {
         navigate('/invoice/create');
     };
 
+
+    const handleDeleted = () => {
+        debugger;
+        // If the last row on this page was deleted, step back one page.
+        // Changing paginationModel re-triggers the effect above, so no extra fetch is needed.
+        if (invoices.length === 1 && paginationModel.page > 0) {
+            setPaginationModel(prev => ({ ...prev, page: prev.page - 1 }));
+        } else {
+            fetchInvoicesData(
+                searchTerm,
+                0,
+                paginationModel.pageSize,
+                startDate,
+                endDate,
+                true
+             
+            );
+        }
+    };
     // rest of JSX unchanged...
 
     return (
@@ -130,6 +149,7 @@ export default function InvoiceGrid() {
                         paginationModel={paginationModel}
                         setPaginationModel={setPaginationModel}
                         totalCount={totalCount}
+                        onDeleted={handleDeleted}
                     />
                 </Paper>
 
