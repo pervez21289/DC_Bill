@@ -283,6 +283,12 @@ export default function InvoiceItemRow({ index }) {
         '& .MuiInputBase-input': {
             py: 0.5,
             px: 1
+        },
+        // hide number spinners so the whole value stays visible
+        '& input[type=number]': { MozAppearance: 'textfield' },
+        '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+            WebkitAppearance: 'none',
+            margin: 0
         }
     };
 
@@ -292,7 +298,7 @@ export default function InvoiceItemRow({ index }) {
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Autocomplete
-                            sx={{ flex: 1 }}
+                            sx={{ flex: 1, minWidth: 0 }}
                             options={options}
                             getOptionLabel={(option) => {
                                 if (option?.isNew) return option.itemName;
@@ -340,8 +346,10 @@ export default function InvoiceItemRow({ index }) {
 
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <TextField
+                        fullWidth
                         size="small"
                         value={item?.hsnCode || ''}
+                        placeholder="00000000"
                         disabled
                         sx={textFieldStyles}
                         InputProps={{
@@ -352,9 +360,11 @@ export default function InvoiceItemRow({ index }) {
 
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <TextField
+                        fullWidth
                         size="small"
                         type="number"
                         value={item?.qty || ''}
+                        placeholder=""
                         onChange={(e) => handleChange('qty', e.target.value)}
                         error={!item?.qty || Number(item?.qty) <= 0}
                         helperText={
@@ -382,9 +392,11 @@ export default function InvoiceItemRow({ index }) {
 
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <TextField
+                        fullWidth
                         size="small"
                         type="number"
                         value={item?.rate || ''}
+                        placeholder="99999.99"
                         onChange={(e) =>
                             handleChange('rate', e.target.value)
                         }
@@ -400,8 +412,10 @@ export default function InvoiceItemRow({ index }) {
 
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <TextField
+                        fullWidth
                         size="small"
-                        value={item?.amount || 0}
+                        value={item?.amount || ''}
+                        placeholder="9999999.99"
                         disabled
                         sx={textFieldStyles}
                         InputProps={{
@@ -416,10 +430,11 @@ export default function InvoiceItemRow({ index }) {
                 <TableCell sx={{ py: 0.5, px: 1 }}>
                     <TextField
                         size="small"
-                        value={`${item?.gst || 0}%`}
+                        value={item?.gst ? `${item.gst}%` : ''}
+                        placeholder="18%"
                         disabled
+                        fullWidth
                         sx={{
-                            width: 60,
                             '& .MuiInputBase-root': {
                                 fontSize: '0.75rem',
                                 minHeight: '32px'

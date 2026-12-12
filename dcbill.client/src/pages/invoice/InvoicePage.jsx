@@ -240,14 +240,35 @@ export default function InvoicePage() {
                     initialInvoiceDate={invoiceDate}
                     resetForm={resetFormFlag}
                 />
-                <InvoiceItemsTable resetForm={resetFormFlag} />
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: { xs: 'column', md: 'row' },
+                        alignItems: 'flex-start',
+                        gap: 3,
+                        mt: 2,
+                    }}
+                >
+                    {/* Left: items table */}
+                    <Box sx={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
+                        <InvoiceItemsTable resetForm={resetFormFlag} />
+                    </Box>
 
-                <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3, gap: 2 }}>
-                    <InvoiceSummary
-                        items={items}
-                        gstPercent={gstPercent}
-                        onGSTChange={handleGSTChange}
-                    />
+                    {/* Right: summary */}
+                    <Box
+                        sx={{
+                            flexShrink: 0,
+                            width: { xs: '100%', md: 360 },
+                            position: { md: 'sticky' },
+                            top: { md: 16 },
+                        }}
+                    >
+                        <InvoiceSummary
+                            items={items}
+                            gstPercent={gstPercent}
+                            onGSTChange={handleGSTChange}
+                        />
+                    </Box>
                 </Box>
 
                 <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2, gap: 2 }}>

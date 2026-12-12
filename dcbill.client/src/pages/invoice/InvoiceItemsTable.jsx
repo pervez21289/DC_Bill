@@ -21,16 +21,16 @@ export default function InvoiceItemsTable() {
 
     return (
         <>
-            <Table size="small" sx={{ '& .MuiTableCell-root': { fontSize: '0.75rem', py: 0.5 } }}>
+            <Table size="small" sx={{ tableLayout: 'fixed', '& .MuiTableCell-root': { fontSize: '0.75rem', py: 0.5 } }}>
                 <TableHead>
                     <TableRow>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>Item</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>HSN</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>Qty</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>Rate</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>Amount</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}>GST</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem' }} />
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 260 }}>Item</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 110 }}>HSN</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 120 }}>Qty</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 120 }}>Rate</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 130 }}>Amount</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', fontSize: '0.75rem', width: 70 }}>GST</TableCell>
+                        <TableCell sx={{ width: 40 }} />
                     </TableRow>
                 </TableHead>
 
